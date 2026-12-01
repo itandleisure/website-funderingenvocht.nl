@@ -1,0 +1,33 @@
+---
+import ContentPage from '../components/ContentPage.astro';
+import { allPages } from '../data/pages';
+import type { Page } from '../data/types';
+
+export function getStaticPaths() {
+  return allPages.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Page };
+
+const crumbs = [];
+if (p.slug.includes('/')) {
+  const parent = allPages.find((x) => x.slug === p.slug.split('/')[0]);
+  if (parent) crumbs.push({ name: parent.crumb, href: `/${parent.slug}/` });
+}
+crumbs.push({ name: p.crumb, href: `/${p.slug}/` });
+---
+<ContentPage
+  path={`/${p.slug}/`}
+  title={p.title}
+  description={p.description}
+  h1={p.h1}
+  lead={p.lead}
+  usp={p.usp}
+  dienst={p.dienst}
+  body={p.body}
+  crumbs={crumbs}
+  faq={p.faq}
+  related={p.related}
+  updated={p.updated}
+  article={p.kind === 'gids'}
+  formTitle={p.formTitle}
+/>

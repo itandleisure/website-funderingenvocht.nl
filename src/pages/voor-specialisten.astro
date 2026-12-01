@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import { site, isFilled } from '../data/site';
+const endpoint = isFilled(site.leadEndpoint) ? site.leadEndpoint : '';
+---
+<Base title="Voor specialisten: ontvang aanvragen voor fundering en vocht" description="Ben je funderingsonderzoeker, funderingshersteller of vochtbestrijder? Ontvang aanvragen van huiseigenaren in jouw werkgebied." path="/voor-specialisten/">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Voor vakbedrijven</p>
+        <h1>Ontvang aanvragen van huiseigenaren in jouw regio</h1>
+        <p class="lead">Wij brengen huiseigenaren met funderings- en vochtproblemen in contact met specialisten. Jij kiest je werkgebied en je diensten, wij sturen je aanvragen die daarbij passen.</p>
+        <ul class="usp">
+          <li>Alleen aanvragen in jouw postcodegebied en vakgebied</li>
+          <li>Elke aanvraag gaat naar maximaal {site.maxOffertes} bedrijven, niet naar tientallen</li>
+          <li>Aanvragen met postcode, bouwjaar, situatie en omschrijving</li>
+          <li>Geen abonnement verplicht</li>
+        </ul>
+      </div>
+      <form class="leadform" id="partnerform" data-endpoint={endpoint} novalidate>
+        <p class="lf-title">Aanmelden als specialist</p>
+        <p class="lf-sub">We nemen binnen twee werkdagen contact op.</p>
+        <div class="field"><label for="p-bedrijf">Bedrijfsnaam</label><input id="p-bedrijf" name="bedrijf" required autocomplete="organization" /></div>
+        <div class="field"><label for="p-naam">Contactpersoon</label><input id="p-naam" name="naam" required autocomplete="name" /></div>
+        <div class="row2">
+          <div class="field"><label for="p-tel">Telefoon</label><input id="p-tel" name="telefoon" type="tel" required autocomplete="tel" /></div>
+          <div class="field"><label for="p-email">E-mail</label><input id="p-email" name="email" type="email" required autocomplete="email" /></div>
+        </div>
+        <div class="field"><label for="p-dienst">Diensten</label><input id="p-dienst" name="diensten" placeholder="Bijv. funderingsonderzoek, herstel, kelders" /></div>
+        <div class="field"><label for="p-regio">Werkgebied</label><input id="p-regio" name="werkgebied" placeholder="Bijv. Rotterdam en Drechtsteden, of postcodes 30-33" /></div>
+        <div class="hp" aria-hidden="true"><label>Laat leeg <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <div class="lf-error" role="alert"></div>
+        <button class="btn" type="submit" style="width:100%">Aanmelden</button>
+      </form>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap narrow prose">
+      <h2>Hoe werkt het?</h2>
+      <ol>
+        <li>Je geeft aan welke diensten je levert en in welke postcodes je werkt.</li>
+        <li>Komt er een aanvraag binnen die past, dan ontvang je die direct per e-mail met alle gegevens.</li>
+        <li>Je neemt contact op met de huiseigenaar en brengt een offerte uit.</li>
+        <li>Je laat ons weten hoe het is gegaan, zodat we de kwaliteit van de aanvragen bewaken.</li>
+      </ol>
+      <h2>Wat kost het?</h2>
+      <Todo label="Prijsmodel voor specialisten: vaste prijs per aanvraag per dienst (bijv. onderzoek, herstel, kelder, vocht), of een percentage bij opdracht. Ook: regels voor creditering van ongeldige aanvragen." />
+      <p>Je betaalt per aanvraag die je ontvangt. Ongeldige aanvragen, zoals verkeerde contactgegevens of een aanvraag buiten je vakgebied, crediteren we.</p>
+      <h2>Voor wie?</h2>
+      <ul>
+        <li>Onafhankelijke funderingsonderzoekers en bouwkundige bureaus</li>
+        <li>Funderingsherstellers en aannemers met ervaring in funderingsherstel</li>
+        <li>Vochtbestrijders en specialisten in kelderafdichting</li>
+      </ul>
+    </div>
+  </section>
+</Base>
+<script>
+  const f = document.getElementById('partnerform') as HTMLFormElement;
+  const err = f.querySelector<HTMLElement>('.lf-error')!;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    for (const n of ['bedrijf', 'naam', 'telefoon', 'email']) {
+      const el = f.querySelector<HTMLInputElement>(`[name=${n}]`)!;
+      if (!el.value.trim()) { el.focus(); err.textContent = 'Vul alle verplichte velden in.'; return; }
+    }
+    if (!f.dataset.endpoint) { err.textContent = 'Testversie: het formulier is nog niet gekoppeld. Er is niets verstuurd.'; return; }
+    const data: Record<string, string> = { type: 'partner', pagina: location.pathname };
+    new FormData(f).forEach((v, k) => (data[k] = String(v).trim()));
+    err.textContent = 'Bezig met versturen…';
+    try {
+      await fetch(f.dataset.endpoint, { method: 'POST', body: JSON.stringify(data), mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      f.innerHTML = '<p class="lf-title">Bedankt voor je aanmelding</p><p>We nemen binnen twee werkdagen contact met je op.</p>';
+    } catch { err.textContent = 'Versturen is niet gelukt. Probeer het opnieuw.'; }
+  });
+</script>

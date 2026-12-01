@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Todo from '../components/Todo.astro';
+import { site } from '../data/site';
+const o = site.operator;
+---
+<Base title="Privacyverklaring" description={`Hoe ${site.brand} omgaat met je persoonsgegevens.`} path="/privacy/">
+  <section class="section">
+    <div class="wrap narrow prose">
+      <h1>Privacyverklaring</h1>
+      <Todo label="Gegevens van de verwerkingsverantwoordelijke (bedrijfsnaam, KvK, adres, e-mail) in src/data/site.ts en deze tekst laten nalezen." />
+      <p>{site.brand} ({site.domain}) wordt beheerd door {o.name}, {o.address}, KvK {o.kvk}. Vragen over privacy stel je via {o.email}.</p>
+      <h2>Welke gegevens verwerken we?</h2>
+      <p>Als je een aanvraag doet: je naam, e-mailadres, telefoonnummer, postcode en huisnummer, gegevens over je woning (type, bouwjaar), je situatie en de omschrijving die je zelf geeft. Ook bewaren we de pagina waarop je de aanvraag deed en hoe je op de site kwam (bijvoorbeeld via Google).</p>
+      <h2>Waarom?</h2>
+      <p>We gebruiken je gegevens om je aanvraag door te sturen naar maximaal {site.maxOffertes} specialisten die in jouw regio werken, zodat zij contact met je kunnen opnemen en een offerte kunnen uitbrengen. De grondslag is jouw toestemming, die je geeft bij het versturen. Je kunt die altijd intrekken.</p>
+      <h2>Met wie delen we je gegevens?</h2>
+      <ul>
+        <li>Met de specialisten die jouw aanvraag ontvangen. Zij worden voor hun contact met jou zelf verantwoordelijk voor je gegevens.</li>
+        <li>Met Google (Google Workspace), waar we aanvragen opslaan en e-mail versturen. Google is onze verwerker.</li>
+      </ul>
+      <p>We verkopen je gegevens niet en sturen ze niet naar andere partijen.</p>
+      <h2>Hoe lang bewaren we je gegevens?</h2>
+      <p>We bewaren aanvragen maximaal twee jaar, zodat we vragen en klachten kunnen afhandelen en onze administratie met de specialisten kunnen bijhouden. Daarna verwijderen we ze.</p>
+      <h2>Cookies en statistieken</h2>
+      <p>We plaatsen alleen analytische cookies (zoals Google Analytics of Microsoft Clarity) als je daar toestemming voor geeft. Daarmee zien we anoniem hoe de site gebruikt wordt. We gebruiken geen advertentiecookies. Je kunt je keuze altijd wijzigen via "Cookie-instellingen" onderaan de pagina.</p>
+      <h2>Jouw rechten</h2>
+      <p>Je mag je gegevens inzien, laten corrigeren of laten verwijderen, en bezwaar maken tegen de verwerking. Stuur daarvoor een e-mail naar {o.email}. Ben je niet tevreden over hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,210 @@
+---
+// Aanvraagformulier in drie stappen. Werkt op elke pagina; meerdere keren per pagina mag ook.
+import { site, isFilled, diensten, type Dienst } from '../data/site';
+
+interface Props { dienst?: Dienst; big?: boolean; title?: string; sub?: string; }
+const { dienst, big = false } = Astro.props;
+const title = Astro.props.title ?? 'Ontvang gratis offertes';
+const sub = Astro.props.sub ?? `Eén aanvraag, maximaal ${site.maxOffertes} specialisten uit jouw regio. Vrijblijvend.`;
+const endpoint = isFilled(site.leadEndpoint) ? site.leadEndpoint : '';
+const uid = Math.random().toString(36).slice(2, 8);
+---
+<form class:list={['leadform', { big }]} data-endpoint={endpoint} novalidate id={big ? 'aanvraag' : undefined}>
+  <p class="lf-title">{title}</p>
+  <p class="lf-sub">{sub}</p>
+  <div class="lf-progress" aria-hidden="true"><span></span></div>
+
+  <fieldset class="lf-step" data-step="1">
+    <legend>Waarmee kunnen we je helpen?</legend>
+    <div class="choices">
+      {diensten.map((d) => (
+        <label class="choice">
+          <input type="radio" name="dienst" value={d.v} checked={d.v === dienst} required />
+          <span>{d.t}<small>{d.s}</small></span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <fieldset class="lf-step" data-step="2" hidden>
+    <legend>Over de woning</legend>
+    <div class="row2">
+      <div class="field">
+        <label for={`pc-${uid}`}>Postcode</label>
+        <input id={`pc-${uid}`} name="postcode" autocomplete="postal-code" placeholder="1234 AB" required pattern="\s*[1-9][0-9]{3}\s*[a-zA-Z]{2}\s*" />
+      </div>
+      <div class="field">
+        <label for={`hn-${uid}`}>Huisnummer</label>
+        <input id={`hn-${uid}`} name="huisnummer" autocomplete="address-line2" inputmode="numeric" />
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for={`tw-${uid}`}>Type woning</label>
+        <select id={`tw-${uid}`} name="type_woning">
+          <option value="">Kies</option>
+          <option>Tussenwoning</option><option>Hoekwoning</option><option>Twee-onder-een-kap</option>
+          <option>Vrijstaand</option><option>Benedenwoning of appartement</option><option>Bedrijfspand</option><option>Anders</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for={`bj-${uid}`}>Bouwjaar</label>
+        <select id={`bj-${uid}`} name="bouwjaar">
+          <option value="">Kies</option>
+          <option>Voor 1930</option><option>1930 tot 1970</option><option>1970 tot 2000</option><option>Na 2000</option><option>Weet ik niet</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for={`si-${uid}`}>Jouw situatie</label>
+      <select id={`si-${uid}`} name="situatie">
+        <option>Ik ben eigenaar en woon er zelf</option>
+        <option>Ik ga deze woning (misschien) kopen</option>
+        <option>Ik verkoop de woning</option>
+        <option>Namens een VvE of meerdere eigenaren</option>
+        <option>Verhuurder of belegger</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for={`om-${uid}`}>Wat zie of merk je? <span class="note">(optioneel)</span></label>
+      <textarea id={`om-${uid}`} name="omschrijving" placeholder="Bijvoorbeeld: scheuren boven de ramen, deuren klemmen, water in de kelder na regen…"></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset class="lf-step" data-step="3" hidden>
+    <legend>Waar mogen de offertes naartoe?</legend>
+    <div class="field">
+      <label for={`na-${uid}`}>Naam</label>
+      <input id={`na-${uid}`} name="naam" autocomplete="name" required />
+    </div>
+    <div class="field">
+      <label for={`te-${uid}`}>Telefoonnummer</label>
+      <input id={`te-${uid}`} name="telefoon" type="tel" autocomplete="tel" required placeholder="06 …" />
+    </div>
+    <div class="field">
+      <label for={`em-${uid}`}>E-mailadres</label>
+      <input id={`em-${uid}`} name="email" type="email" autocomplete="email" required />
+    </div>
+    <div class="hp" aria-hidden="true"><label>Laat dit veld leeg <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <label class="consent">
+      <input type="checkbox" name="toestemming" value="ja" required />
+      <span>Ik geef toestemming om mijn aanvraag door te sturen naar maximaal {site.maxOffertes} specialisten, die contact met mij opnemen. Zie de <a href="/privacy/" target="_blank">privacyverklaring</a>.</span>
+    </label>
+  </fieldset>
+
+  <div class="lf-error" role="alert"></div>
+  <div class="lf-nav">
+    <button type="button" class="btn btn-ghost" data-prev hidden>Terug</button>
+    <button type="button" class="btn" data-next>Volgende</button>
+    <button type="submit" class="btn" data-submit hidden>Vraag offertes aan</button>
+  </div>
+  <p class="lf-trust">Gratis · Geen verplichtingen · Reactie binnen 2 werkdagen</p>
+</form>
+
+<script>
+  const MSG = {
+    choose: 'Kies een van de opties.',
+    postcode: 'Vul een geldige postcode in, bijvoorbeeld 1234 AB.',
+    fill: 'Vul je {x} in.',
+    email: 'Vul een geldig e-mailadres in.',
+    phone: 'Vul een geldig telefoonnummer in.',
+    consent: 'Geef toestemming om je aanvraag door te sturen.',
+    notLinked: 'Testversie: het formulier is nog niet gekoppeld. Er is niets verstuurd.',
+    sending: 'Bezig met versturen…',
+    failed: 'Versturen is niet gelukt. Controleer je internetverbinding en probeer het opnieuw.',
+  };
+  const labels: Record<string, string> = { naam: 'naam', telefoon: 'telefoonnummer', email: 'e-mailadres' };
+
+  document.querySelectorAll<HTMLFormElement>('form.leadform').forEach((form) => {
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.lf-step')];
+    const bar = form.querySelector<HTMLElement>('.lf-progress span')!;
+    const err = form.querySelector<HTMLElement>('.lf-error')!;
+    const prev = form.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-next]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    let i = 0;
+
+    // Dienst uit de URL (?dienst=kelder) voorinvullen
+    const q = new URLSearchParams(location.search).get('dienst');
+    if (q) { const r = form.querySelector<HTMLInputElement>(`input[name=dienst][value="${CSS.escape(q)}"]`); if (r) r.checked = true; }
+
+    const show = (n: number) => {
+      i = n;
+      steps.forEach((s, k) => (s.hidden = k !== n));
+      bar.style.width = `${((n + 1) / steps.length) * 100}%`;
+      prev.hidden = n === 0;
+      next.hidden = n === steps.length - 1;
+      submit.hidden = n !== steps.length - 1;
+      err.textContent = '';
+    };
+
+    const check = (n: number): string => {
+      const s = steps[n];
+      if (n === 0 && !s.querySelector('input[name=dienst]:checked')) return MSG.choose;
+      if (n === 1) {
+        const pc = s.querySelector<HTMLInputElement>('[name=postcode]')!;
+        if (!/^\s*[1-9]\d{3}\s*[a-zA-Z]{2}\s*$/.test(pc.value)) { pc.focus(); return MSG.postcode; }
+      }
+      if (n === 2) {
+        for (const f of ['naam', 'telefoon', 'email']) {
+          const el = s.querySelector<HTMLInputElement>(`[name=${f}]`)!;
+          if (!el.value.trim()) { el.focus(); return MSG.fill.replace('{x}', labels[f]); }
+        }
+        const em = s.querySelector<HTMLInputElement>('[name=email]')!;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())) { em.focus(); return MSG.email; }
+        const tel = s.querySelector<HTMLInputElement>('[name=telefoon]')!;
+        if (tel.value.replace(/\D/g, '').length < 9) { tel.focus(); return MSG.phone; }
+        if (!s.querySelector<HTMLInputElement>('[name=toestemming]')!.checked) return MSG.consent;
+      }
+      return '';
+    };
+
+    next.addEventListener('click', () => { const e = check(i); if (e) { err.textContent = e; return; } show(i + 1); });
+    prev.addEventListener('click', () => show(i - 1));
+    // Klik op een dienst = meteen door naar stap 2
+    form.querySelectorAll('input[name=dienst]').forEach((r) => r.addEventListener('change', () => { if (i === 0) setTimeout(() => show(1), 150); }));
+
+    // Staat de dienst al vast (vanaf een dienstpagina of via de URL), begin dan meteen bij stap 2
+    if (form.querySelector('input[name=dienst]:checked')) show(1);
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const e = check(2);
+      if (e) { err.textContent = e; return; }
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) { err.textContent = MSG.notLinked; return; }
+      const fd = new FormData(form);
+      const data: Record<string, string> = {};
+      fd.forEach((v, k) => (data[k] = String(v).trim()));
+      data.postcode = data.postcode.replace(/\s+/g, '').toUpperCase().replace(/^(\d{4})/, '$1 ');
+      data.id = (crypto.randomUUID?.() ?? String(Date.now()) + Math.random());
+      data.pagina = location.pathname;
+      try {
+        data.landing = sessionStorage.getItem('fev-landing') || '';
+        data.referrer = sessionStorage.getItem('fev-ref') || '';
+        data.utm = sessionStorage.getItem('fev-utm') || location.search;
+      } catch { data.utm = location.search; }
+      err.textContent = MSG.sending;
+      submit.disabled = true;
+      const body = JSON.stringify(data);
+      const done = () => {
+        try { (window as any).gtag?.('event', 'generate_lead', { dienst: data.dienst }); } catch {}
+        location.href = `/bedankt/?dienst=${encodeURIComponent(data.dienst)}`;
+      };
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+        const j = await res.json().catch(() => ({ ok: res.ok }));
+        if (j.ok) return done();
+        throw new Error(j.error || 'fout');
+      } catch {
+        try {
+          await fetch(endpoint, { method: 'POST', body, mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+          return done();
+        } catch {
+          err.textContent = MSG.failed;
+          submit.disabled = false;
+        }
+      }
+    });
+  });
+</script>

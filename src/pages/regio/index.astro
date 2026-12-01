@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Cta from '../../components/Cta.astro';
+import { plaatsen } from '../../data/plaatsen';
+---
+<Base title="Funderings- en vochtspecialisten per regio" description="Vind specialisten in funderingsonderzoek, funderingsherstel en vochtbestrijding in jouw regio, van Rotterdam en Amsterdam tot Zaanstad, Dordrecht en Friesland." path="/regio/">
+  <section class="hero">
+    <div class="wrap">
+      <Breadcrumbs items={[{ name: "Regio's", href: '/regio/' }]} />
+      <h1>Specialisten per regio</h1>
+      <p class="lead">We sturen je aanvraag alleen naar specialisten die in jouw regio werken. Hier lees je per regio wat er speelt.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="cards">
+        {plaatsen.map((p) => (<a class="card" href={`/regio/${p.slug}/`}><h3>{p.naam}</h3><p>{p.lead}</p><span class="more">Bekijk {p.naam} →</span></a>))}
+      </div>
+      <p style="margin-top:2em">Staat jouw plaats er niet bij? Geen probleem: we werken in heel Nederland. <a href="/offerte-aanvragen/">Vraag direct offertes aan</a>.</p>
+    </div>
+  </section>
+  <Cta />
+</Base>

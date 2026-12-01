@@ -1,0 +1,12 @@
+---
+import { site, type Dienst } from '../data/site';
+interface Props { title?: string; text?: string; dienst?: Dienst; }
+const { title = 'Weten waar je aan toe bent?', dienst } = Astro.props;
+const text = Astro.props.text ?? `Vul één korte aanvraag in en ontvang offertes van maximaal ${site.maxOffertes} specialisten uit jouw regio. Gratis en zonder verplichtingen.`;
+---
+<section class="cta">
+  <div class="wrap cta-inner">
+    <div><h2>{title}</h2><p>{text}</p></div>
+    <a class="btn" href={dienst ? `/offerte-aanvragen/?dienst=${dienst}` : '/offerte-aanvragen/'}>Gratis offertes aanvragen</a>
+  </div>
+</section>

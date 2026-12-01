@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import LeadForm from './LeadForm.astro';
+import Faq from './Faq.astro';
+import Cta from './Cta.astro';
+import { site, type Dienst } from '../data/site';
+import { allPages } from '../data/pages';
+
+interface Props {
+  path: string;
+  title: string;
+  description: string;
+  h1: string;
+  lead: string;
+  usp?: string[];
+  dienst: Dienst;
+  body: string;
+  crumbs: { name: string; href: string }[];
+  faq?: { q: string; a: string }[];
+  related?: string[];
+  updated?: string;
+  article?: boolean;
+  jsonLd?: object[];
+  formTitle?: string;
+}
+const p = Astro.props;
+const usp = p.usp ?? ['Gratis en vrijblijvend', `Maximaal ${site.maxOffertes} offertes van specialisten bij jou in de buurt`, 'Vergelijk prijs, aanpak en planning'];
+const inlineCta = `<div class="inline-cta"><p>Liever meteen weten wat het bij jou kost? Vraag gratis offertes aan bij specialisten in jouw regio.</p><a class="btn" href="#offerte">Offertes aanvragen</a></div>`;
+const html = p.body
+  .replace(/<!--cta-->/g, inlineCta)
+  .replace(/<!--todo:([\s\S]*?)-->/g, (_, t) => (site.launchReady ? '' : `<div class="todo" role="note"><strong>Nog invullen:</strong> ${t.trim()}</div>`));
+const related = (p.related ?? []).map((s) => allPages.find((x) => x.slug === s)).filter(Boolean) as typeof allPages;
+const fmt = (d: string) => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+const ld = [...(p.jsonLd ?? [])];
+if (p.article) {
+  ld.push({
+    '@context': 'https://schema.org', '@type': 'Article', headline: p.h1, description: p.description, inLanguage: 'nl',
+    datePublished: p.updated, dateModified: p.updated, author: { '@type': 'Organization', name: site.brand, url: site.url },
+    publisher: { '@id': `${site.url}/#organisatie` }, mainEntityOfPage: new URL(p.path, site.url).href,
+  });
+}
+---
+<Base title={p.title} description={p.description} path={p.path} jsonLd={ld}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <Breadcrumbs items={p.crumbs} />
+        <h1 set:html={p.h1} />
+        <p class="lead">{p.lead}</p>
+        <ul class="usp">{usp.map((u) => <li>{u}</li>)}</ul>
+      </div>
+      <div id="offerte"><LeadForm dienst={p.dienst} title={p.formTitle} /></div>
+    </div>
+  </section>
+  <article class="section">
+    <div class="wrap narrow prose">
+      {p.updated && <p class="note">Bijgewerkt op {fmt(p.updated)}</p>}
+      <Fragment set:html={html} />
+      {p.faq && p.faq.length > 0 && <Faq items={p.faq} />}
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section class="section alt">
+      <div class="wrap">
+        <h2>Lees ook</h2>
+        <div class="cards">
+          {related.map((r) => (
+            <a class="card" href={`/${r.slug}/`}><h3>{r.crumb}</h3><p>{r.description}</p><span class="more">Lees meer →</span></a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+  <Cta dienst={p.dienst} />
+  <a class="btn sticky-cta" href="#offerte">Gratis offertes aanvragen</a>
+</Base>

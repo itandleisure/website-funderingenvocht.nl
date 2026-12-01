@@ -1,0 +1,49 @@
+---
+import ContentPage from '../../components/ContentPage.astro';
+import { plaatsen, type Plaats } from '../../data/plaatsen';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return plaatsen.map((p) => ({ params: { plaats: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Plaats };
+const n = p.naam;
+const fund = `
+<h2>Funderingsonderzoek in ${n}</h2>
+<p>Twijfel je over de fundering van je woning in ${n}, bijvoorbeeld bij aankoop of door scheuren en klemmende deuren? Een <a href="/funderingsonderzoek/">funderingsonderzoek</a> begint met een quickscan of fase 0 en kost dan een paar honderd euro. Een onderzoek met inspectieput en houtmonsters (fase 1) kost een paar duizend euro. Doe je het met je bouwblok, dan wordt het per woning goedkoper.</p>
+<h2>Funderingsherstel in ${n}</h2>
+<p>Blijkt de fundering aangetast, dan volgt <a href="/funderingsherstel/">funderingsherstel</a>: paalkoppen vervangen of een nieuwe fundering. Reken voor een tussenwoning op € 50.000 tot € 120.000. Lees meer over <a href="/kosten-funderingsherstel/">de kosten</a> en <a href="/subsidie-funderingsherstel/">de lening funderingsherstel</a>.</p>`;
+const vocht = `
+<h2>Vochtbestrijding in ${n}</h2>
+<p>In oudere woningen in ${n} komen <a href="/optrekkend-vocht/">optrekkend vocht</a>, <a href="/vochtige-kelder/">vochtige kelders</a> en vochtige kruipruimtes veel voor. Een vochtbestrijder stelt eerst de oorzaak vast en behandelt die daarna, bijvoorbeeld met een injectie (vanaf ongeveer € 40 per strekkende meter) of door de <a href="/kelder-waterdicht-maken/">kelder waterdicht te maken</a>.</p>`;
+const wijken = `<h2>Waar in ${n}?</h2><p>We ontvangen aanvragen uit heel ${n}, onder meer uit:</p><ul class="pills">${p.wijken.map((w) => `<li><a href="#offerte">${w}</a></li>`).join('')}</ul>`;
+const hoe = `
+<h2>Zo werkt het</h2>
+<ol>
+  <li>Vul het formulier in met je postcode en wat er speelt. Dat duurt een minuut.</li>
+  <li>We sturen je aanvraag naar maximaal ${site.maxOffertes} specialisten die in ${n} werken.</li>
+  <li>Zij nemen contact op, komen eventueel kijken en sturen een offerte.</li>
+  <li>Jij vergelijkt en kiest. Je zit nergens aan vast.</li>
+</ol>`;
+const body = `<h2>De situatie in ${n}</h2>${p.lokaal}${p.todo ? `<!--todo:${p.todo}-->` : ''}<!--cta-->${p.focus === 'vocht' ? vocht + fund : fund + vocht}${wijken}${hoe}<!--todo:namen of aantal aangesloten specialisten in ${n} (alleen als dat klopt)-->`;
+const svc = {
+  '@context': 'https://schema.org', '@type': 'Service',
+  name: p.focus === 'vocht' ? `Vochtbestrijding en funderingsonderzoek in ${n}` : `Funderingsonderzoek en funderingsherstel in ${n}`,
+  areaServed: { '@type': 'Place', name: n }, provider: { '@id': `${site.url}/#organisatie` },
+};
+---
+<ContentPage
+  path={`/regio/${p.slug}/`}
+  title={p.title}
+  description={p.description}
+  h1={p.focus === 'vocht' ? `Vochtbestrijding en fundering in ${n}` : `Funderingsonderzoek en funderingsherstel in ${n}`}
+  lead={p.lead}
+  usp={['Gratis en vrijblijvend', `Specialisten die in ${n} werken`, `Maximaal ${site.maxOffertes} offertes om te vergelijken`]}
+  dienst={p.focus === 'vocht' ? 'optrekkend-vocht' : 'funderingsonderzoek'}
+  body={body}
+  crumbs={[{ name: "Regio's", href: '/regio/' }, { name: n, href: `/regio/${p.slug}/` }]}
+  faq={p.faq}
+  related={p.focus === 'vocht' ? ['optrekkend-vocht', 'kelder-waterdicht-maken', 'funderingsonderzoek'] : ['funderingsonderzoek', 'kosten-funderingsherstel', 'subsidie-funderingsherstel']}
+  formTitle={`Offertes in ${n}`}
+  jsonLd={[svc]}
+/>
