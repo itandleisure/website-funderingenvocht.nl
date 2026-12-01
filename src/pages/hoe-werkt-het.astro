@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Cta from '../components/Cta.astro';
+import { site } from '../data/site';
+---
+<Base title="Hoe werkt het?" description={`Zo werkt ${site.brand}: één gratis aanvraag, maximaal ${site.maxOffertes} offertes van specialisten in jouw regio, en jij kiest.`} path="/hoe-werkt-het/">
+  <section class="section">
+    <div class="wrap narrow prose">
+      <Breadcrumbs items={[{ name: 'Hoe werkt het', href: '/hoe-werkt-het/' }]} />
+      <h1>Hoe werkt {site.brand}?</h1>
+      <p class="lead">Wij zijn geen aannemer en geen onderzoeksbureau. We brengen je in contact met specialisten die het werk doen, zodat je snel en makkelijk kunt vergelijken.</p>
+      <h2>In vier stappen</h2>
+      <ol>
+        <li><strong>Aanvraag:</strong> je vertelt wat er speelt, waar de woning staat en hoe we je kunnen bereiken.</li>
+        <li><strong>Koppelen:</strong> we sturen je aanvraag naar maximaal {site.maxOffertes} specialisten die in jouw postcodegebied werken en het werk doen waar je om vraagt.</li>
+        <li><strong>Contact:</strong> de specialisten bellen of mailen je, meestal binnen twee werkdagen, en komen zo nodig kijken.</li>
+        <li><strong>Kiezen:</strong> je ontvangt offertes en kiest zelf. Je zit nergens aan vast.</li>
+      </ol>
+      <h2>Wat kost het jou?</h2>
+      <p>Niets. De specialisten betalen ons een vergoeding voor de aanvragen die ze ontvangen. Dat heeft geen invloed op hun offerte aan jou.</p>
+      <h2>Hoe kiezen jullie de specialisten?</h2>
+      <p>We werken alleen met bedrijven die gespecialiseerd zijn in fundering of vocht, ingeschreven staan bij de KvK en referenties kunnen laten zien. Krijgen we klachten over een bedrijf, dan stoppen we de samenwerking.</p>
+      <h2>Jouw gegevens</h2>
+      <p>Je gegevens gaan alleen naar de specialisten die jouw aanvraag krijgen. We verkopen ze niet door en sturen je geen nieuwsbrief zonder toestemming. Lees de <a href="/privacy/">privacyverklaring</a>.</p>
+    </div>
+  </section>
+  <Cta />
+</Base>

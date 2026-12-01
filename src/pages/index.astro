@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Faq from '../components/Faq.astro';
+import Cta from '../components/Cta.astro';
+import Todo from '../components/Todo.astro';
+import { site } from '../data/site';
+import { allPages, byKind } from '../data/pages';
+import { plaatsen } from '../data/plaatsen';
+
+const get = (s: string) => allPages.find((p) => p.slug === s)!;
+const diensten = ['funderingsonderzoek', 'funderingsherstel', 'kelder-waterdicht-maken', 'optrekkend-vocht'].map(get);
+const kosten = byKind('kosten');
+const gidsen = byKind('gids');
+const faq = [
+  { q: 'Wat kost het om offertes aan te vragen?', a: 'Niets. Het aanvragen en vergelijken van offertes is gratis en je zit nergens aan vast. De specialisten betalen ons een vergoeding voor de aanvraag.' },
+  { q: 'Hoeveel offertes ontvang ik?', a: `Maximaal ${site.maxOffertes}. We sturen je aanvraag alleen naar specialisten die werken in jouw regio en het werk doen waar je om vraagt.` },
+  { q: 'Hoe snel hoor ik iets?', a: 'De meeste specialisten nemen binnen twee werkdagen contact met je op, vaak eerder. Bij een aankoop met deadline kun je dat aangeven in je aanvraag.' },
+  { q: 'Ik weet niet of het aan de fundering of aan vocht ligt. Wat nu?', a: 'Kies "Ik weet het nog niet" en beschrijf wat je ziet. Dan zorgen we dat er een specialist meekijkt die beide kan beoordelen.' },
+  { q: 'Wat gebeurt er met mijn gegevens?', a: `Je gegevens gaan alleen naar de maximaal ${site.maxOffertes} specialisten die je aanvraag ontvangen. We verkopen ze niet door en sturen je geen reclame. Zie de privacyverklaring.` },
+];
+---
+<Base title={`${site.brand}: offertes voor funderingsonderzoek, funderingsherstel en vochtbestrijding`} description="Vergelijk gratis offertes voor funderingsonderzoek, funderingsherstel, kelder waterdicht maken en optrekkend vocht. Eén aanvraag, maximaal drie specialisten uit jouw regio." path="/">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Fundering · Kelder · Vocht</p>
+        <h1>Zorgen over je fundering of last van <em>vocht</em>? Vergelijk specialisten.</h1>
+        <p class="lead">Scheuren in de gevel, klemmende deuren, een natte kelder of vocht onderin de muren. Vul één aanvraag in en ontvang offertes van maximaal {site.maxOffertes} specialisten uit jouw regio.</p>
+        <ul class="usp">
+          <li>Gratis en vrijblijvend</li>
+          <li>Alleen specialisten die in jouw regio werken</li>
+          <li>Funderingsonderzoek, herstel en vochtbestrijding op één plek</li>
+          <li>Je gegevens gaan nergens anders heen</li>
+        </ul>
+      </div>
+      <div id="offerte"><LeadForm /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Waar kunnen we je mee helpen?</h2>
+      <p class="section-intro">Funderings- en vochtproblemen gaan in oudere huizen vaak samen. Daarom vind je hier specialisten voor allebei.</p>
+      <div class="cards">
+        {diensten.map((d) => (<a class="card" href={`/${d.slug}/`}><h3>{d.crumb}</h3><p>{d.description}</p><span class="more">Meer over {d.crumb.toLowerCase()} →</span></a>))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>Zo werkt het</h2>
+      <ol class="steps">
+        <li><h3>Vertel wat er speelt</h3><p>Kies wat je wilt laten doen en vul je postcode in. Het duurt een minuut.</p></li>
+        <li><h3>Wij zoeken specialisten</h3><p>We sturen je aanvraag naar maximaal {site.maxOffertes} vakbedrijven die in jouw regio werken.</p></li>
+        <li><h3>Ontvang offertes</h3><p>De specialisten nemen contact op, komen zo nodig kijken en sturen een offerte.</p></li>
+        <li><h3>Vergelijk en kies</h3><p>Jij vergelijkt prijs, aanpak en planning. Je zit nergens aan vast.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Wat kost het?</h2>
+      <p class="section-intro">Een eerlijke indicatie vooraf voorkomt verrassingen. Bekijk de prijzen per dienst.</p>
+      <div class="cards">
+        {kosten.map((d) => (<a class="card" href={`/${d.slug}/`}><h3>{d.crumb}</h3><p>{d.lead}</p><span class="more">Bekijk prijzen →</span></a>))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap">
+      <h2>Kennisbank</h2>
+      <p class="section-intro">Eerst zelf uitzoeken wat er aan de hand is? Lees onze uitleg.</p>
+      <div class="cards">
+        {gidsen.map((d) => (<a class="card" href={`/${d.slug}/`}><h3>{d.crumb}</h3><p>{d.description}</p><span class="more">Lees meer →</span></a>))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Specialisten in heel Nederland</h2>
+      <p class="section-intro">We werken door het hele land, met extra aandacht voor de gebieden waar funderingsproblemen het meest voorkomen.</p>
+      <ul class="pills">{plaatsen.map((p) => <li><a href={`/regio/${p.slug}/`}>{p.naam}</a></li>)}</ul>
+      <Todo label="Aantal aangesloten specialisten en eventueel logo's of reviews (alleen echte, met toestemming)" />
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="wrap narrow"><Faq items={faq} /></div>
+  </section>
+  <Cta />
+  <a class="btn sticky-cta" href="#offerte">Gratis offertes aanvragen</a>
+</Base>

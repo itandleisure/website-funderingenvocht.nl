@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site } from '../data/site';
+---
+<Base title="Gratis offertes aanvragen" description={`Vraag gratis offertes aan voor funderingsonderzoek, funderingsherstel, kelder waterdicht maken of optrekkend vocht. Maximaal ${site.maxOffertes} specialisten uit jouw regio.`} path="/offerte-aanvragen/">
+  <section class="section alt">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Gratis offertes aanvragen</h1>
+        <p class="lead">Vul in drie korte stappen in wat er speelt. We sturen je aanvraag naar maximaal {site.maxOffertes} specialisten die in jouw regio werken.</p>
+        <ul class="usp">
+          <li>Gratis en zonder verplichtingen</li>
+          <li>Reactie meestal binnen twee werkdagen</li>
+          <li>Je gegevens gaan alleen naar die specialisten</li>
+        </ul>
+        <p class="note" style="margin-top:1.5em">Ben je zelf specialist? <a href="/voor-specialisten/">Lees hoe je aanvragen ontvangt</a>.</p>
+      </div>
+      <div id="offerte"><LeadForm big title="Jouw aanvraag" sub="Duurt ongeveer een minuut." /></div>
+    </div>
+  </section>
+</Base>

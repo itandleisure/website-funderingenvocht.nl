@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Bedankt voor je aanvraag" description="Je aanvraag is ontvangen." path="/bedankt/" noindex>
+  <section class="section">
+    <div class="wrap narrow prose">
+      <p class="eyebrow">Aanvraag ontvangen</p>
+      <h1>Bedankt, we gaan voor je aan de slag</h1>
+      <p class="lead">Je aanvraag is binnen. Je krijgt zo een bevestiging per e-mail.</p>
+      <h2>Wat gebeurt er nu?</h2>
+      <ol>
+        <li>We sturen je aanvraag naar maximaal {site.maxOffertes} specialisten die in jouw regio werken.</li>
+        <li>Zij nemen meestal binnen twee werkdagen contact met je op, per telefoon of e-mail.</li>
+        <li>Zo nodig komen ze langs om te kijken, daarna ontvang je een offerte.</li>
+        <li>Je vergelijkt en kiest. Je zit nergens aan vast.</li>
+      </ol>
+      <div class="tip"><p><strong>Tip:</strong> leg alvast foto's van scheuren of vochtplekken klaar, en zoek het bouwjaar van je woning op. Dat maakt het eerste gesprek een stuk sneller.</p></div>
+      <p><a class="btn btn-ghost" href="/">Terug naar de homepage</a></p>
+    </div>
+  </section>
+</Base>

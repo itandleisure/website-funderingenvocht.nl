@@ -1,0 +1,6 @@
+---
+// Zichtbaar zolang de site in testmodus staat (launchReady = false).
+import { site } from '../data/site';
+interface Props { label: string; }
+---
+{!site.launchReady && <div class="todo" role="note"><strong>Nog invullen:</strong> {Astro.props.label}</div>}

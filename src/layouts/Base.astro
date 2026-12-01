@@ -1,0 +1,174 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import { nav } from '../data/nav';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  jsonLd?: object[];
+  noindex?: boolean;
+}
+const { title, description, path, jsonLd = [], noindex = false } = Astro.props;
+const canonical = new URL(path, site.url).href;
+const robots = !site.launchReady || noindex ? 'noindex, nofollow' : 'index, follow';
+const fullTitle = title.includes(site.brand) ? title : `${title} | ${site.brand}`;
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${site.url}/#organisatie`,
+  name: site.brand,
+  url: site.url,
+  description: site.tagline,
+  areaServed: { '@type': 'Country', name: 'Nederland' },
+};
+const tools = [site.gaId && 'Google Analytics', site.clarityId && 'Microsoft Clarity'].filter(Boolean);
+const year = new Date().getFullYear();
+const current = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content={robots} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="nl_NL" />
+  <meta property="og:site_name" content={site.brand} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="theme-color" content="#17463f" />
+  <script type="application/ld+json" set:html={JSON.stringify(org)} />
+  {jsonLd.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  {tools.length > 0 && (
+    <script is:inline define:vars={{ ga: site.gaId, clarity: site.clarityId }}>
+      window.fevLoadTools = function () {
+        if (ga && !window.gtag) {
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+          window.gtag('js', new Date());
+          window.gtag('config', ga, { anonymize_ip: true });
+          var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + ga;
+          document.head.appendChild(g);
+        }
+        if (clarity && !window.clarity) {
+          (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, 'clarity', 'script', clarity);
+          window.clarity('consent');
+        }
+      };
+      try { if (localStorage.getItem('fev-consent') === 'yes') window.fevLoadTools(); } catch (e) {}
+    </script>
+  )}
+</head>
+<body>
+  <a class="skip" href="#inhoud">Naar de inhoud</a>
+  {!site.launchReady && <div class="testbar">Testversie: deze site staat nog niet open voor Google en het formulier verstuurt nog niets.</div>}
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="/" aria-label={`${site.brand}, naar de homepage`}>
+        <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#17463f"/><path d="M7 15 16 8l9 7v7H7z" fill="#fff"/><rect x="5" y="22" width="22" height="3" fill="#e8892c"/><path d="M8 25v4M13 25v4M19 25v4M24 25v4" stroke="#e8892c" stroke-width="2"/></svg>
+        <span>Fundering <b>&amp;</b> Vocht</span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button>
+      <nav id="menu" class="menu" aria-label="Hoofdmenu">
+        <ul class="nav-list">
+          {nav.map((g) => (
+            <li class="has-sub">
+              <button class="sub-toggle" aria-expanded="false">{g.label}</button>
+              <ul class="sub">
+                {g.items.map((i) => <li><a href={i.href} aria-current={current === i.href ? 'page' : undefined}>{i.label}</a></li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn-small" href="/offerte-aanvragen/">Gratis offertes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inhoud">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">Fundering <b>&amp;</b> Vocht</p>
+        <p>Eén aanvraag, maximaal {site.maxOffertes} offertes van specialisten bij jou in de buurt. Gratis en vrijblijvend.</p>
+        <p><a class="btn btn-small btn-accent" href="/offerte-aanvragen/">Offertes aanvragen</a></p>
+      </div>
+      {nav.map((g) => (
+        <div>
+          <p class="footer-title">{g.label}</p>
+          <ul>{g.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+        </div>
+      ))}
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© {year} {site.brand}</span>
+      <a href="/hoe-werkt-het/">Hoe werkt het</a>
+      <a href="/voor-specialisten/">Voor specialisten</a>
+      <a href="/privacy/">Privacy</a>
+      {tools.length > 0 && <button type="button" class="link-btn" id="cookie-open">Cookie-instellingen</button>}
+    </div>
+  </footer>
+
+  {tools.length > 0 && (
+    <div class="cookie-bar" id="cookie-bar" hidden>
+      <div class="wrap cookie-inner">
+        <p>Mogen we anoniem meten hoe de site gebruikt wordt ({tools.join(' en ')})? We gebruiken geen advertentiecookies. <a href="/privacy/">Meer info</a></p>
+        <div class="cookie-actions">
+          <button type="button" class="btn btn-ghost" data-consent="no">Nee</button>
+          <button type="button" class="btn" data-consent="yes">Ja, prima</button>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <script is:inline>
+    (function () {
+      var t = document.querySelector('.menu-toggle'), m = document.getElementById('menu');
+      t && t.addEventListener('click', function () { var o = m.classList.toggle('open'); t.setAttribute('aria-expanded', o); });
+      document.querySelectorAll('.sub-toggle').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var o = b.getAttribute('aria-expanded') !== 'true';
+          document.querySelectorAll('.sub-toggle').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+          b.setAttribute('aria-expanded', o);
+        });
+      });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.has-sub')) document.querySelectorAll('.sub-toggle').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); }); });
+      // Herkomst van de bezoeker bewaren voor de aanvraag (utm, gclid, eerste pagina)
+      try {
+        var q = location.search;
+        if (q && /utm_|gclid|msclkid/.test(q)) sessionStorage.setItem('fev-utm', q);
+        if (!sessionStorage.getItem('fev-landing')) { sessionStorage.setItem('fev-landing', location.pathname); sessionStorage.setItem('fev-ref', document.referrer || ''); }
+      } catch (e) {}
+      var bar = document.getElementById('cookie-bar');
+      if (!bar) return;
+      var get = function () { try { return localStorage.getItem('fev-consent'); } catch (e) { return null; } };
+      var set = function (v) { try { localStorage.setItem('fev-consent', v); } catch (e) {} };
+      if (!get()) bar.hidden = false;
+      bar.querySelectorAll('[data-consent]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var v = b.getAttribute('data-consent'); set(v); bar.hidden = true;
+          if (v === 'yes') window.fevLoadTools && window.fevLoadTools();
+          else {
+            if (window.clarity) window.clarity('consent', false);
+            if (window.gtag) window.gtag('consent', 'update', { analytics_storage: 'denied' });
+            document.cookie.split(';').forEach(function (c) { var n = c.split('=')[0].trim(); if (/^(_ga|_clck|_clsk|CLID|MUID)/.test(n)) document.cookie = n + '=; Max-Age=0; path=/; domain=.' + location.hostname.replace(/^www\./, ''); });
+          }
+        });
+      });
+      var open = document.getElementById('cookie-open');
+      open && open.addEventListener('click', function () { bar.hidden = false; });
+    })();
+  </script>
+</body>
+</html>
